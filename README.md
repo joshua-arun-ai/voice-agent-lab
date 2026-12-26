@@ -46,6 +46,7 @@ Full setup, keys and every command: **[docs/GETTING_STARTED.md](docs/GETTING_STA
 | `python -m engine.stacks.pipecat_bot` | Pipecat bot you can talk to in the browser |
 | `python -m engine.stacks.livekit_agent console` | LiveKit Agents bot in the terminal (needs a microphone) |
 | `python -m engine.stacks.vapi_hosted --create` | Creates the same assistant on Vapi |
+| `python -m engine.check` | Shows what is set up and what is missing. Add `--online` to check your Vapi number |
 | `python -m engine.outbound --to <number>` | Checks and prints an outbound call. Add `--dial` to place it |
 | `python -m engine.costs` | Cost per minute for each stack |
 | `python -m engine.voices` | British voice and speech model shortlist with costs |

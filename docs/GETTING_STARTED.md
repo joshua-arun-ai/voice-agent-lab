@@ -31,6 +31,15 @@ cp .env.example .env
 
 `.env` is ignored by git. Never commit keys, phone numbers or lead data.
 
+Check what is set and what is missing at any time:
+
+```bash
+python -m engine.check            # offline: keys, script, consent list and caller ID, one line each
+python -m engine.check --online   # also asks Vapi whether your number can call out (read only)
+```
+
+Keys are never printed, only whether they are set. It exits with 0 once everything an outbound call needs is in place, and points out a free Vapi number, which cannot call the UK.
+
 ## 3. Talk to a bot
 
 | Stack | Command |
