@@ -40,6 +40,15 @@ python -m engine.check --online   # also asks Vapi whether your number can call 
 
 Keys are never printed, only whether they are set. It exits with 0 once everything an outbound call needs is in place, and points out a free Vapi number, which cannot call the UK.
 
+### Pick a voice by ear
+
+```bash
+python -m engine.voice_samples          # lists the voices, the lines they read and the cost
+python -m engine.voice_samples --make   # records them, using your provider credit
+```
+
+Add a few British voices to My Voices in ElevenLabs first. Each voice reads the same lines from the call script. Open `recordings/voices/index.html` to listen, score them in `scores.csv` next to it, then put the winner's ID in `ELEVENLABS_VOICE_ID`. It works with an ElevenLabs key, a Deepgram key or both.
+
 ## 3. Talk to a bot
 
 | Stack | Command |

@@ -50,6 +50,7 @@ Full setup, keys and every command: **[docs/GETTING_STARTED.md](docs/GETTING_STA
 | `python -m engine.outbound --to <number>` | Checks and prints an outbound call. Add `--dial` to place it |
 | `python -m engine.costs` | Cost per minute for each stack |
 | `python -m engine.voices` | British voice and speech model shortlist with costs |
+| `python -m engine.voice_samples` | Lists British voices to compare. Add `--make` to record them all reading the same lines |
 | `python -m engine.testplan` | A fair order for a round of test calls |
 | `python -m engine.scoring add ...` | Log a scored test call |
 | `python -m engine.scoring decide` | Suggest a stack from scores and cost |
@@ -105,6 +106,7 @@ engine/            calling engine
   outbound.py      one-command outbound call
   costs.py         cost per minute
   voices.py        voice and speech model shortlist
+  voice_samples.py British voices reading the same lines, to pick by ear
   scoring.py       test-call score sheet and stack pick
   testplan.py      test-call order
 research/          stack, voice and cost research with sources

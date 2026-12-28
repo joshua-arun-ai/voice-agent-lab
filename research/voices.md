@@ -26,6 +26,15 @@ Telephony and the LLM come on top and go in issue #5.
 
 Speech is a small share of the cost. Voice quality should decide, not price.
 
+## British voices to listen to
+
+Checked 28 Dec 2026.
+
+- **Deepgram Aura-2** has two voices listed as en-gb: `aura-2-pandora-en` (female: smooth, calm) and `aura-2-draco-en` (male: warm, baritone).
+- **ElevenLabs** voices carry an accent label, so the British ones on an account can be found through the API. Some Voice Library voices are for paid plans only.
+
+`python -m engine.voice_samples --make` records them all reading the same script lines, with a page to compare them and a score sheet.
+
 ## How to test
 
 1. Keep the voice fixed (ElevenLabs Flash + Nova-3) while comparing stacks, so the score is about the stack.
@@ -35,6 +44,9 @@ Speech is a small share of the cost. Voice quality should decide, not price.
 ## Sources
 
 - [Google Cloud Text-to-Speech pricing](https://cloud.google.com/text-to-speech/pricing)
+- [Deepgram voices](https://developers.deepgram.com/docs/tts-models)
+- [ElevenLabs list voices API](https://elevenlabs.io/docs/api-reference/voices/search)
+- [ElevenLabs Voice Library limits](https://elevenlabs.io/docs/help-center/product/voices/voice-library/why-cant-i-use-some-voices-from-the-voice-library)
 - [Deepgram pricing](https://deepgram.com/pricing)
 - [Cartesia pricing docs](https://docs.cartesia.ai/pricing.md) and [plans](https://cartesia.ai/pricing)
 - [ElevenLabs API pricing](https://elevenlabs.io/pricing/api)
