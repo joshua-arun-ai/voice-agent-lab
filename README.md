@@ -52,6 +52,7 @@ Full setup, keys and every command: **[docs/GETTING_STARTED.md](docs/GETTING_STA
 | `python -m engine.voices` | British voice and speech model shortlist with costs |
 | `python -m engine.voice_samples` | Lists British voices to compare. Add `--make` to record them all reading the same lines |
 | `python -m engine.testplan` | A fair order for a round of test calls |
+| `python -m engine.latency` | How long callers wait for a reply on each stack, from saved test calls |
 | `python -m engine.scoring add ...` | Log a scored test call |
 | `python -m engine.scoring decide` | Suggest a stack from scores and cost |
 
@@ -107,6 +108,7 @@ engine/            calling engine
   costs.py         cost per minute
   voices.py        voice and speech model shortlist
   voice_samples.py British voices reading the same lines, to pick by ear
+  latency.py       reply times on each stack, from saved calls
   scoring.py       test-call score sheet and stack pick
   testplan.py      test-call order
 research/          stack, voice and cost research with sources

@@ -2,12 +2,14 @@
 
 Usage: python -m engine.stacks.pipecat_bot    then open the address it prints.
 Pick another script with CALL_SCRIPT=name.
+The transcript and reply times are saved to calls/.
 """
 from __future__ import annotations
 
 from dotenv import load_dotenv
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from pipecat.frames.frames import TTSSpeakFrame
+from pipecat.observers.user_bot_latency_observer import UserBotLatencyObserver
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.processors.aggregators.llm_context import LLMContext
 from pipecat.processors.aggregators.llm_response_universal import (
@@ -21,6 +23,7 @@ from pipecat.workers.runner import WorkerRunner
 from pipecat.pipeline.worker import PipelineWorker
 
 from engine.stacks.common import TestSetup, load_setup, require_env
+from engine.stacks.recorder import CallRecorder
 
 
 def build_llm(setup: TestSetup):
@@ -40,7 +43,32 @@ def build_llm(setup: TestSetup):
     )
 
 
-def build_pipeline(transport: BaseTransport, setup: TestSetup) -> Pipeline:
+def record_turns(user, assistant, recorder: CallRecorder) -> None:
+    """Save what each side said as the turns finish."""
+
+    @user.event_handler("on_user_turn_message_added")
+    async def on_user(aggregator, message):
+        recorder.turn("user", message.content)
+
+    @assistant.event_handler("on_assistant_turn_stopped")
+    async def on_assistant(aggregator, message):
+        recorder.turn("assistant", message.content)
+
+
+def reply_timer(recorder: CallRecorder) -> UserBotLatencyObserver:
+    """Time each reply, from the person going quiet to the bot starting to speak."""
+    observer = UserBotLatencyObserver()
+
+    @observer.event_handler("on_latency_measured")
+    async def on_latency(observer, seconds):
+        recorder.reply_time(seconds)
+
+    return observer
+
+
+def build_pipeline(
+    transport: BaseTransport, setup: TestSetup, recorder: CallRecorder | None = None
+) -> Pipeline:
     stt = DeepgramSTTService(
         api_key=require_env("DEEPGRAM_API_KEY"),
         settings=DeepgramSTTService.Settings(model=setup.stt_model, language=setup.stt_language),
@@ -52,6 +80,8 @@ def build_pipeline(transport: BaseTransport, setup: TestSetup) -> Pipeline:
     user, assistant = LLMContextAggregatorPair(
         LLMContext(), user_params=LLMUserAggregatorParams(vad_analyzer=SileroVADAnalyzer())
     )
+    if recorder:
+        record_turns(user, assistant, recorder)
     return Pipeline(
         [transport.input(), stt, user, build_llm(setup), tts, transport.output(), assistant]
     )
@@ -66,7 +96,10 @@ async def bot(runner_args) -> None:
         runner_args,
         {"webrtc": lambda: TransportParams(audio_in_enabled=True, audio_out_enabled=True)},
     )
-    worker = PipelineWorker(build_pipeline(transport, setup))
+    recorder = CallRecorder("pipecat", setup.script.name, to="browser")
+    worker = PipelineWorker(
+        build_pipeline(transport, setup, recorder), observers=[reply_timer(recorder)]
+    )
 
     @transport.event_handler("on_client_connected")
     async def on_connected(transport, client):
@@ -79,7 +112,10 @@ async def bot(runner_args) -> None:
 
     runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
     await runner.add_workers(worker)
-    await runner.run()
+    try:
+        await runner.run()
+    finally:
+        recorder.finish()
 
 
 if __name__ == "__main__":

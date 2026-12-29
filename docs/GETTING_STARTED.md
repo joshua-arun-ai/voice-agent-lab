@@ -57,6 +57,8 @@ Add a few British voices to My Voices in ElevenLabs first. Each voice reads the 
 | LiveKit Agents | `python -m engine.stacks.livekit_agent console` (needs a microphone; on Linux install PortAudio) |
 | Vapi | `python -m engine.stacks.vapi_hosted --create`, then talk to it in the Vapi dashboard |
 
+Pipecat and LiveKit Agents save each conversation to `calls/` as you talk: the transcript, an outcome guess and how long you waited for each reply. The folder is ignored by git.
+
 Browser and microphone tests leave out phone line delay, so re-check latency on a real call.
 
 ## 4. Place one outbound call
@@ -74,6 +76,7 @@ The call is blocked unless the number is a UK number on `CONSENTED_NUMBERS` and 
 python -m engine.testplan --testers alex,sam --out research/test-plan.csv
 python -m engine.scoring add --stack pipecat --llm claude --script restaurant_cafe \
     --tester alex --latency 4 --voice 3 --interruptions 4 --on-script 5 --notes "paused after objection"
+python -m engine.latency            # measured reply times per stack, from calls/
 python -m engine.scoring            # averages per stack and model
 python -m engine.scoring decide     # suggests a stack once each has 5 scored calls
 ```

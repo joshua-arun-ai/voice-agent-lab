@@ -3,6 +3,7 @@
 Usage: python -m engine.stacks.livekit_agent console
 Console mode talks through your own microphone, so it needs no phone number
 and no LiveKit server. Pick another script with CALL_SCRIPT=name.
+The transcript and reply times are saved to calls/.
 """
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ from livekit.agents import Agent, AgentServer, AgentSession, JobContext, cli
 from livekit.plugins import deepgram, elevenlabs, silero
 
 from engine.stacks.common import TestSetup, load_setup, require_env
+from engine.stacks.recorder import CallRecorder
 
 
 def build_llm(setup: TestSetup):
@@ -43,6 +45,23 @@ def build_parts(setup: TestSetup) -> dict:
     }
 
 
+def record_session(session, recorder: CallRecorder) -> None:
+    """Save each turn as it happens, and close the record when the session ends."""
+
+    @session.on("conversation_item_added")
+    def on_item(event) -> None:
+        item = event.item
+        if getattr(item, "role", None) not in ("user", "assistant"):
+            return
+        if item.role == "assistant":
+            recorder.reply_time(item.metrics.get("e2e_latency"))
+        recorder.turn(item.role, item.text_content)
+
+    @session.on("close")
+    def on_close(event) -> None:
+        recorder.finish()
+
+
 server = AgentServer()
 
 
@@ -50,6 +69,7 @@ server = AgentServer()
 async def entrypoint(ctx: JobContext) -> None:
     setup = load_setup()
     session = AgentSession(vad=silero.VAD.load(), **build_parts(setup))
+    record_session(session, CallRecorder("livekit", setup.script.name, to="microphone"))
     await session.start(agent=Agent(instructions=setup.system_prompt), room=ctx.room)
     # Say the opening line word for word, the same as the other stacks.
     await session.say(setup.script.opening)

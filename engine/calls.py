@@ -103,6 +103,8 @@ class CallRecord:
     recording_url: str | None = None
     cost_usd: float | None = None
     outcome: str = "Not called"
+    # Seconds from the person finishing to the AI starting to speak, one per reply.
+    reply_seconds: list[float] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if self.outcome not in OUTCOMES:
