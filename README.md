@@ -55,6 +55,7 @@ Full setup, keys and every command: **[docs/GETTING_STARTED.md](docs/GETTING_STA
 | `python -m engine.latency` | How long callers wait for a reply on each stack, from saved test calls |
 | `python -m engine.scoring add ...` | Log a scored test call |
 | `python -m engine.scoring decide` | Suggest a stack from scores and cost |
+| `python -m engine.report` | Scores, reply times and cost on one page. Add `--out` to save it |
 
 ## Writing a call script
 
@@ -110,6 +111,7 @@ engine/            calling engine
   voice_samples.py British voices reading the same lines, to pick by ear
   latency.py       reply times on each stack, from saved calls
   scoring.py       test-call score sheet and stack pick
+  report.py        write-up of the results and the decision
   testplan.py      test-call order
 research/          stack, voice and cost research with sources
 docs/              getting started, choosing a setup, roadmap

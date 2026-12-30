@@ -79,6 +79,7 @@ python -m engine.scoring add --stack pipecat --llm claude --script restaurant_ca
 python -m engine.latency            # measured reply times per stack, from calls/
 python -m engine.scoring            # averages per stack and model
 python -m engine.scoring decide     # suggests a stack once each has 5 scored calls
+python -m engine.report             # all of it on one page, ready to save
 ```
 
 The score sheet is explained in [research/test-calls.md](../research/test-calls.md). To choose between stacks, voices and phone lines, see [CHOOSING_A_SETUP.md](CHOOSING_A_SETUP.md).

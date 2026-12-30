@@ -38,6 +38,13 @@ Score each call 1 to 5. Add a row to `research/scores.csv`.
    - if not, the cheapest of the close ones wins, because the calls could not tell them apart.
 
    Use `--to landline` for landline prices or `--min-calls` to change the bar. The pick is a suggestion; listen back to the calls before you commit.
+6. Write it up. `python -m engine.report` puts the scores, reply times and costs on one page, without testers' names, notes, numbers or transcripts. Once you have listened back and decided, save it:
+
+   ```
+   python -m engine.report --choose livekit --why "Your reason here." --out research/decision.md
+   ```
+
+   Until you pass `--choose`, the page says "Not decided yet", whatever the numbers suggest.
 
 ## Measured reply times
 
