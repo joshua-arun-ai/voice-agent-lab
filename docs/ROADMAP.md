@@ -2,6 +2,12 @@
 
 Each stage is a GitHub milestone, and the issues under it are the steps.
 
+## 0. Speak and listen
+
+- Read any text aloud in a described accent, from the terminal or from Python. **Done**
+- Write down what is said in a recording. **Done**
+- Next: a small web address other apps can call for speech, with a spending limit.
+
 ## 1. Test AI on calls
 
 - Shortlist open-source voice agent and telephony stacks, plus one hosted option. **Done**

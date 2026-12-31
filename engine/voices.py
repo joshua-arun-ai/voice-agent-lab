@@ -1,6 +1,6 @@
 """British voice and speech-to-text options for the test calls (issue #2).
 
-Prices are list prices in US dollars, checked 20 Dec 2026. See research/voices.md
+Prices are list prices in US dollars, checked 20 Dec 2026 (Gemini TTS added 31 Dec 2026). See research/voices.md
 for sources. Voice IDs are left to the person running the test, because each
 provider's voice library changes often: pick by ear from the shortlisted names.
 """
@@ -50,6 +50,13 @@ TTS_OPTIONS: dict[str, TTSOption] = {
         TTSOption("deepgram_aura2", "Deepgram", "aura-2", 0.03,
                   ("Aura-2 English voices with a British accent, check by ear",),
                   "Same vendor as the STT, so one key and one bill."),
+        TTSOption("gemini_flash_tts", "Google Gemini", "gemini-3.8-flash-tts", 0.03,
+                  ("Any of the 30 studio voices, with the accent set in plain English",),
+                  "Follows a written description of accent, pace and tone. Billed by the second of audio: "
+                  "$18 per 1M audio tokens from 1 Jan 2027, about $0.027 a spoken minute."),
+        TTSOption("gemini_flash_lite_tts", "Google Gemini", "gemini-3.8-flash-lite-tts", 0.02,
+                  ("Same voices as Flash TTS",),
+                  "Cheaper and faster, less expressive. $12 per 1M audio tokens from 1 Jan 2027."),
         TTSOption("google_chirp3_hd", "Google Cloud", "Chirp 3: HD (en-GB)", 0.03,
                   ("en-GB Chirp 3 HD voices",),
                   "First 1M characters a month free. Good fit on Google Cloud."),

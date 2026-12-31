@@ -20,6 +20,8 @@ cp .env.example .env
 
 | Setting | For | Notes |
 |---------|-----|-------|
+| `AI_GATEWAY_API_KEY` or `GOOGLE_API_KEY` | `engine.speak` with accents | Gemini TTS through Vercel AI Gateway, or straight from Google |
+| `SPEAK_STYLE` | `engine.speak` | The style used when none is given, from `engine/styles/` |
 | `DEEPGRAM_API_KEY` | Speech to text | Free credit on sign-up |
 | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | The voice | Pick a British voice from the ElevenLabs voice library |
 | `LLM_PROVIDER` and `ANTHROPIC_API_KEY` or `GOOGLE_API_KEY` | The brain | `claude`, `gemini` or `open_weight` |
@@ -49,7 +51,22 @@ python -m engine.voice_samples --make   # records them, using your provider cred
 
 Add a few British voices to My Voices in ElevenLabs first. Each voice reads the same lines from the call script. Open `recordings/voices/index.html` to listen, score them in `scores.csv` next to it, then put the winner's ID in `ELEVENLABS_VOICE_ID`. It works with an ElevenLabs key, a Deepgram key or both.
 
-## 3. Talk to a bot
+## 3. Speak any text
+
+```bash
+python -m engine.speak --styles                                          # what the styles sound like
+python -m engine.speak "Hello, how are you getting on?" --dry-run        # the cost, nothing made
+python -m engine.speak "Hello, how are you getting on?" --style north_west_england --out hello.wav
+python -m engine.listen hello.wav                                        # and back to text
+```
+
+This part needs no phone number and no call script, only one speech key. The first provider with a key is used, in this order: `AI_GATEWAY_API_KEY`, `GOOGLE_API_KEY`, `ELEVENLABS_API_KEY`, `DEEPGRAM_API_KEY`. Pick one yourself with `--provider`.
+
+Accents come from the style, a YAML file in `engine/styles/` that describes the voice in plain words. Only the two Gemini routes follow that description. To add a voice, copy a style, change the description and listen to the result. Naming real towns and spelling out how a few words should sound holds an accent better than naming the accent alone, and directions written in the language being spoken work best for anything that is not English.
+
+Long text is read a piece at a time and saved as one file. Gemini returns a WAV, ElevenLabs and Deepgram an MP3, and the file ending is set to match.
+
+## 4. Talk to a bot
 
 | Stack | Command |
 |-------|---------|
@@ -61,7 +78,7 @@ Pipecat and LiveKit Agents save each conversation to `calls/` as you talk: the t
 
 Browser and microphone tests leave out phone line delay, so re-check latency on a real call.
 
-## 4. Place one outbound call
+## 5. Place one outbound call
 
 ```bash
 python -m engine.outbound --to 07700900123           # dry run: checks and prints the request
@@ -70,7 +87,7 @@ python -m engine.outbound --to 07700900123 --dial    # places the call
 
 The call is blocked unless the number is a UK number on `CONSENTED_NUMBERS` and it is between 8am and 9pm UK time. When the call ends, the transcript, recording link, cost and an outcome guess are saved to `calls/` (ignored by git). Outcomes are one of: No answer, Voicemail, Not interested, Call back, Appointment booked.
 
-## 5. Score a round of test calls
+## 6. Score a round of test calls
 
 ```bash
 python -m engine.testplan --testers alex,sam --out research/test-plan.csv

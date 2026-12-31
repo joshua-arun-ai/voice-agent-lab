@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "voice-agent-lab"
 version = "0.1.0"
-description = "Open-source Python toolkit for building, testing and comparing AI voice agents, with UK numbers and British voices"
+description = "Open-source Python toolkit for AI voice: text to speech in any accent, speech to text, live voice agents and phone calls"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
@@ -21,7 +21,7 @@ livekit = ["livekit-agents[silero,deepgram,elevenlabs,anthropic,google,openai]>=
 include = ["engine*"]
 
 [tool.setuptools.package-data]
-engine = ["scripts/*.yaml"]
+engine = ["scripts/*.yaml", "styles/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
