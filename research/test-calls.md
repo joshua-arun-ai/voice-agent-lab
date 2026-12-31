@@ -32,19 +32,34 @@ Score each call 1 to 5. Add a row to `research/scores.csv`.
 
    It refuses scores outside 1 to 5, unknown stacks and scripts that do not exist, so the sheet stays clean. Stacks are `pipecat`, `livekit` and `vapi`.
 3. `python -m engine.latency` shows how long people really waited for a reply on each stack, to check the latency scores against. See below.
-4. `python -m engine.scoring` shows averages per stack and model.
-5. `python -m engine.scoring decide` puts each stack's average next to its cost a minute (calling UK mobiles, from `engine/costs.py`) and makes a pick once every stack has at least 5 scored calls:
+4. `python -m engine.review` checks each saved call against its script, to back up the on-script scores. See below.
+5. `python -m engine.scoring` shows averages per stack and model.
+6. `python -m engine.scoring decide` puts each stack's average next to its cost a minute (calling UK mobiles, from `engine/costs.py`) and makes a pick once every stack has at least 5 scored calls:
    - if the best stack leads the next by 0.3 or more overall, it wins;
    - if not, the cheapest of the close ones wins, because the calls could not tell them apart.
 
    Use `--to landline` for landline prices or `--min-calls` to change the bar. The pick is a suggestion; listen back to the calls before you commit.
-6. Write it up. `python -m engine.report` puts the scores, reply times and costs on one page, without testers' names, notes, numbers or transcripts. Once you have listened back and decided, save it:
+7. Write it up. `python -m engine.report` puts the scores, reply times and costs on one page, without testers' names, notes, numbers or transcripts. Once you have listened back and decided, save it:
 
    ```
    python -m engine.report --choose livekit --why "Your reason here." --out research/decision.md
    ```
 
    Until you pass `--choose`, the page says "Not decided yet", whatever the numbers suggest.
+
+## Checking calls against the script
+
+`python -m engine.review` reads the transcripts in `calls/` and lists what went wrong on each call, then counts it up per stack. It looks at what the AI caller said:
+
+| Check | Passes when |
+|-------|-------------|
+| Said AI, said company | Both are in its first turn |
+| Key points | It used at least half of the main words in each point. Points left out are listed |
+| Offered the close | One turn uses at least half of the main words in the script's close |
+| Stopped when asked | After "don't call again" or similar, it takes two turns at most and does not pitch |
+| Turn length | No single turn is over 60 words, about 25 seconds of speech |
+
+Key points and the close are not expected once someone says they are not interested or asks not to be called. The check matches words, not meaning, so a point made in a very different way can show as missed. Listen back before you score. Phone numbers and transcripts are never printed.
 
 ## Measured reply times
 
