@@ -30,6 +30,7 @@ from dotenv import load_dotenv
 SECRETS = (
     "ANTHROPIC_API_KEY",
     "GOOGLE_API_KEY",
+    "AI_GATEWAY_API_KEY",
     "OPEN_WEIGHT_API_KEY",
     "DEEPGRAM_API_KEY",
     "ELEVENLABS_API_KEY",

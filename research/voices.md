@@ -10,6 +10,7 @@ Checked 20 Dec 2026. List prices in US dollars. Code version: `engine/voices.py`
 | Voice (TTS) | ElevenLabs Flash v2.5 | $0.04 per 1k characters | Built for low-latency agents, big library of British voices. Default for the first round. |
 | Voice (TTS) | Cartesia Sonic | about 1 credit per character, dollar rate depends on plan | Very fast, good for interruptions. Pipecat and LiveKit both support it. |
 | Voice (TTS) | Deepgram Aura-2 | $0.030 per 1k characters | Same vendor as the speech-to-text, so one key. Check British voices by ear. |
+| Voice (TTS) | Gemini 3.8 Flash TTS | $18 per 1M audio tokens from 1 Jan 2027 (25 tokens a second), about $0.027 a spoken minute | Follows a written description of accent, pace and tone, so one voice can be northern English or Spanish. Used by `engine.speak`. Added 31 Dec 2026. |
 | Voice (TTS) | Google Chirp 3: HD (en-GB) | $30 per 1M characters, first 1M a month free | First 1M characters a month free on Google Cloud. |
 | Voice (TTS) | Google Neural2 (en-GB) | $16 per 1M characters, first 1M a month free | Cheap fallback. |
 | Hearing (STT) | Deepgram Nova-3, `language=en-GB` | $0.0048 a minute streaming | Fast, cheap, $200 free credit. Default. |
@@ -44,6 +45,7 @@ Checked 28 Dec 2026.
 ## Sources
 
 - [Google Cloud Text-to-Speech pricing](https://cloud.google.com/text-to-speech/pricing)
+- [Gemini text-to-speech](https://ai.google.dev/gemini-api/docs/generate-content/speech-generation) and [Gemini API pricing](https://ai.google.dev/pricing), checked 31 Dec 2026
 - [Deepgram voices](https://developers.deepgram.com/docs/tts-models)
 - [ElevenLabs list voices API](https://elevenlabs.io/docs/api-reference/voices/search)
 - [ElevenLabs Voice Library limits](https://elevenlabs.io/docs/help-center/product/voices/voice-library/why-cant-i-use-some-voices-from-the-voice-library)
