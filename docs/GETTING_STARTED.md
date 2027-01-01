@@ -94,6 +94,7 @@ python -m engine.testplan --testers alex,sam --out research/test-plan.csv
 python -m engine.scoring add --stack pipecat --llm claude --script restaurant_cafe \
     --tester alex --latency 4 --voice 3 --interruptions 4 --on-script 5 --notes "paused after objection"
 python -m engine.latency            # measured reply times per stack, from calls/
+python -m engine.interruptions      # did the AI stop when talked over, from calls/
 python -m engine.review             # did each call follow the script, from calls/
 python -m engine.scoring            # averages per stack and model
 python -m engine.scoring decide     # suggests a stack once each has 5 scored calls

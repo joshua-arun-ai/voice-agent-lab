@@ -6,7 +6,7 @@ Usage:
   python -m engine.report --choose livekit --why "..." \\
       --out research/decision.md                             save it with the stack you chose
 
-It puts the scores, the measured reply times and the cost a minute on one page.
+It puts the scores, the measured reply times, the interruptions and the cost a minute on one page.
 Testers' names, notes, phone numbers and transcripts are left out, so the page is
 safe to share. The numbers only suggest a stack. The decision is yours, so it is
 recorded only when you pass --choose and --why.
@@ -18,7 +18,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from engine import latency
+from engine import interruptions, latency
 from engine.calls import CALLS_DIR
 from engine.scoring import DEFAULT_PATH, FIELDS, MIN_CALLS_PER_STACK, STACKS, decide, load_rows
 
@@ -49,7 +49,9 @@ def build(scores: str = DEFAULT_PATH, calls: Path = CALLS_DIR, to: str = "mobile
 
     rows = load_rows(scores)
     result = decide(scores, to=to)
-    times = latency.summarise(latency.load_records(calls))
+    records = latency.load_records(calls)
+    times = latency.summarise(records)
+    overlaps = interruptions.summarise(records)
     day = today or date.today()
 
     lines = ["# Test call results", "", f"Updated {day.day} {day:%B %Y}.", "", "## Decision", ""]
@@ -89,6 +91,16 @@ def build(scores: str = DEFAULT_PATH, calls: Path = CALLS_DIR, to: str = "mobile
         )]
     else:
         lines += ["No timed replies yet."]
+
+    lines += ["", "## Interruptions", ""]
+    if overlaps:
+        lines += ["What happened when someone talked over the AI, over every saved call. Stop times are "
+                  "seconds from the person starting to speak to the AI going quiet.", "", *_table(
+            ["Stack", "Calls", "Talked over", "Stopped", "Typical stop", "Slow stop (1 in 10)", "AI cut in"],
+            [[NAMES.get(o["stack"], o["stack"]), *list(o.values())[1:]] for o in overlaps],
+        )]
+    else:
+        lines += ["No interruptions recorded yet."]
 
     lines += [
         "", "## How to read this", "",

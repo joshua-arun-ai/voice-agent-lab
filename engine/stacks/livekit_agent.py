@@ -3,7 +3,7 @@
 Usage: python -m engine.stacks.livekit_agent console
 Console mode talks through your own microphone, so it needs no phone number
 and no LiveKit server. Pick another script with CALL_SCRIPT=name.
-The transcript and reply times are saved to calls/.
+The transcript, reply times and interruptions are saved to calls/.
 """
 from __future__ import annotations
 
@@ -56,6 +56,24 @@ def record_session(session, recorder: CallRecorder) -> None:
         if item.role == "assistant":
             recorder.reply_time(item.metrics.get("e2e_latency"))
         recorder.turn(item.role, item.text_content)
+
+    timer = recorder.overlap_timer
+
+    @session.on("user_state_changed")
+    def on_user_state(event) -> None:
+        # speech_timestamp is when the speech really started or ended, if LiveKit knows it.
+        at = event.speech_timestamp or event.created_at
+        if event.new_state == "speaking":
+            timer.person_started(at)
+        elif event.old_state == "speaking":
+            timer.person_stopped(at)
+
+    @session.on("agent_state_changed")
+    def on_agent_state(event) -> None:
+        if event.new_state == "speaking":
+            timer.ai_started(event.created_at)
+        elif event.old_state == "speaking":
+            timer.ai_stopped(event.created_at)
 
     @session.on("close")
     def on_close(event) -> None:

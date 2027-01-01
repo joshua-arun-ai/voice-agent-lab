@@ -2,13 +2,22 @@
 
 Usage: python -m engine.stacks.pipecat_bot    then open the address it prints.
 Pick another script with CALL_SCRIPT=name.
-The transcript and reply times are saved to calls/.
+The transcript, reply times and interruptions are saved to calls/.
 """
 from __future__ import annotations
 
+import time
+
 from dotenv import load_dotenv
 from pipecat.audio.vad.silero import SileroVADAnalyzer
-from pipecat.frames.frames import TTSSpeakFrame
+from pipecat.frames.frames import (
+    BotStartedSpeakingFrame,
+    BotStoppedSpeakingFrame,
+    TTSSpeakFrame,
+    VADUserStartedSpeakingFrame,
+    VADUserStoppedSpeakingFrame,
+)
+from pipecat.observers.base_observer import BaseObserver, FramePushed
 from pipecat.observers.user_bot_latency_observer import UserBotLatencyObserver
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.processors.aggregators.llm_context import LLMContext
@@ -16,6 +25,7 @@ from pipecat.processors.aggregators.llm_response_universal import (
     LLMContextAggregatorPair,
     LLMUserAggregatorParams,
 )
+from pipecat.processors.frame_processor import FrameDirection
 from pipecat.services.deepgram.stt import DeepgramSTTService
 from pipecat.services.elevenlabs.tts import ElevenLabsTTSService
 from pipecat.transports.base_transport import BaseTransport, TransportParams
@@ -66,6 +76,28 @@ def reply_timer(recorder: CallRecorder) -> UserBotLatencyObserver:
     return observer
 
 
+class OverlapObserver(BaseObserver):
+    """Tell the recorder when each side starts and stops speaking."""
+
+    def __init__(self, recorder: CallRecorder) -> None:
+        super().__init__(observe_every_push=False)
+        self._timer = recorder.overlap_timer
+
+    async def on_push_frame(self, data: FramePushed) -> None:
+        if data.direction != FrameDirection.DOWNSTREAM:
+            return
+        frame = data.frame
+        # Pipecat waits for a little speech or silence to be sure, so take that wait back off.
+        if isinstance(frame, VADUserStartedSpeakingFrame):
+            self._timer.person_started(frame.timestamp - frame.start_secs)
+        elif isinstance(frame, VADUserStoppedSpeakingFrame):
+            self._timer.person_stopped(frame.timestamp - frame.stop_secs)
+        elif isinstance(frame, BotStartedSpeakingFrame):
+            self._timer.ai_started(time.time())
+        elif isinstance(frame, BotStoppedSpeakingFrame):
+            self._timer.ai_stopped(time.time())
+
+
 def build_pipeline(
     transport: BaseTransport, setup: TestSetup, recorder: CallRecorder | None = None
 ) -> Pipeline:
@@ -98,7 +130,7 @@ async def bot(runner_args) -> None:
     )
     recorder = CallRecorder("pipecat", setup.script.name, to="browser")
     worker = PipelineWorker(
-        build_pipeline(transport, setup, recorder), observers=[reply_timer(recorder)]
+        build_pipeline(transport, setup, recorder), observers=[reply_timer(recorder), OverlapObserver(recorder)]
     )
 
     @transport.event_handler("on_client_connected")

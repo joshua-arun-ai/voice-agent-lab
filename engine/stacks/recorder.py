@@ -10,6 +10,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from engine.calls import CALLS_DIR, CallRecord, classify_outcome
+from engine.interruptions import OverlapTimer
 
 
 def _now() -> str:
@@ -23,6 +24,9 @@ class CallRecorder:
             call_id=uuid4().hex[:12], stack=stack, script=script, to=to,
             started_at=_now(), status="in-progress",
         )
+        # Told when each side starts and stops speaking. It fills in the record as it goes.
+        self.overlap_timer = OverlapTimer()
+        self.record.overlaps = self.overlap_timer.overlaps
 
     def turn(self, role: str, text: str | None) -> None:
         """Add what one side said. Empty turns are skipped."""
@@ -39,6 +43,7 @@ class CallRecorder:
         """Close the record. Returns where it was saved, or None if nobody spoke."""
         if not self.record.transcript:
             return None
+        self.overlap_timer.finish()
         self.record.ended_at = _now()
         self.record.status = "ended"
         self.record.outcome = classify_outcome(self.record.transcript)

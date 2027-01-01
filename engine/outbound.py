@@ -36,6 +36,7 @@ from engine.calls import (
     normalise_uk_number,
     within_calling_hours,
 )
+from engine.interruptions import vapi_overlaps
 from engine.latency import vapi_reply_seconds
 from engine.stacks.common import load_setup, require_env
 from engine.stacks.vapi_hosted import assistant_payload
@@ -120,6 +121,7 @@ def record_from_vapi(call: dict, script: str, to: str) -> CallRecord:
         recording_url=artifact.get("recordingUrl") or call.get("recordingUrl"),
         cost_usd=call.get("cost"),
         reply_seconds=vapi_reply_seconds(call),
+        overlaps=vapi_overlaps(call),
     )
     if record.status == "ended":
         record.outcome = classify_outcome(transcript, record.ended_reason)

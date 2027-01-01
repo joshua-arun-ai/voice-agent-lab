@@ -32,14 +32,15 @@ Score each call 1 to 5. Add a row to `research/scores.csv`.
 
    It refuses scores outside 1 to 5, unknown stacks and scripts that do not exist, so the sheet stays clean. Stacks are `pipecat`, `livekit` and `vapi`.
 3. `python -m engine.latency` shows how long people really waited for a reply on each stack, to check the latency scores against. See below.
-4. `python -m engine.review` checks each saved call against its script, to back up the on-script scores. See below.
-5. `python -m engine.scoring` shows averages per stack and model.
-6. `python -m engine.scoring decide` puts each stack's average next to its cost a minute (calling UK mobiles, from `engine/costs.py`) and makes a pick once every stack has at least 5 scored calls:
+4. `python -m engine.interruptions` shows whether the AI stopped when it was talked over, to check the interruptions scores against. See below.
+5. `python -m engine.review` checks each saved call against its script, to back up the on-script scores. See below.
+6. `python -m engine.scoring` shows averages per stack and model.
+7. `python -m engine.scoring decide` puts each stack's average next to its cost a minute (calling UK mobiles, from `engine/costs.py`) and makes a pick once every stack has at least 5 scored calls:
    - if the best stack leads the next by 0.3 or more overall, it wins;
    - if not, the cheapest of the close ones wins, because the calls could not tell them apart.
 
    Use `--to landline` for landline prices or `--min-calls` to change the bar. The pick is a suggestion; listen back to the calls before you commit.
-7. Write it up. `python -m engine.report` puts the scores, reply times and costs on one page, without testers' names, notes, numbers or transcripts. Once you have listened back and decided, save it:
+8. Write it up. `python -m engine.report` puts the scores, reply times, interruptions and costs on one page, without testers' names, notes, numbers or transcripts. Once you have listened back and decided, save it:
 
    ```
    python -m engine.report --choose livekit --why "Your reason here." --out research/decision.md
@@ -80,3 +81,37 @@ Things to keep in mind when reading the table:
 - Calls placed from the Vapi dashboard are not saved to `calls/`. Use `python -m engine.outbound` for the ones you want timed.
 
 Sources: [Vapi, understanding latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency), [Vapi changelog, performance metrics](https://docs.vapi.ai/whats-new/2025/8/9), and the docstrings in Pipecat 1.19 (`pipecat/observers/user_bot_latency_observer.py`) and LiveKit Agents 1.9 (`livekit/agents/llm/chat_context.py`).
+
+## Measured interruptions
+
+Checked 1 January 2027. To make the numbers worth comparing, do the same two things on every test call:
+
+1. Talk over the AI with a real question while it is part way through a long sentence, such as "sorry, how much is it?".
+2. Say a quick "mm hm" while it is talking, and listen for whether it carries on.
+
+`python -m engine.interruptions` then shows, for each stack:
+
+| Column | What it means |
+|--------|---------------|
+| Talked over | How many times the person started speaking while the AI was speaking |
+| Stopped | How many of those the AI went quiet for, at the latest 1 second after the person finished |
+| Typical stop | The middle time from the person starting to speak to the AI going quiet |
+| Slow stop (1 in 10) | One stop in ten took at least this long |
+| AI cut in | How many times the AI started speaking while the person was still talking |
+
+Where the moments come from:
+
+| Stack | Person starts and stops | AI starts and stops |
+|-------|-------------------------|---------------------|
+| Pipecat | The voice detection frames, with the time it waits to be sure taken back off | `BotStartedSpeakingFrame` and `BotStoppedSpeakingFrame` |
+| LiveKit Agents | `speech_timestamp` on `user_state_changed` | `agent_state_changed` |
+| Vapi | `time` and `endTime` on each message from the person | `time` and `endTime` on each message from the AI |
+
+Things to keep in mind when reading the table:
+
+- Carrying on through an "mm hm" is good, and it counts as not stopping. So do not expect "Stopped" to match "Talked over". Listen back to the ones that do not match.
+- If the AI happened to finish its sentence while being talked over, that counts as a stop. A long stop time usually means this.
+- On the Vapi side the times come from its transcript messages, not from the sound itself. They have not been checked against a real call yet, so listen to the first few recordings before comparing Vapi with the other two.
+- Laptop speakers can feed the AI's voice back into the microphone, which looks like someone talking over it. Use headphones.
+
+Sources: [Vapi message fields](https://docs.rs/crate/vapi-client/0.4.2/source/src/models/bot_message.rs) in its API client, Pipecat 1.19 (`pipecat/frames/frames.py`, `pipecat/transports/base_output.py`) and LiveKit Agents 1.9 (`livekit/agents/voice/events.py`).

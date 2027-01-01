@@ -122,10 +122,11 @@ Styles are followed by Gemini TTS, either through Vercel AI Gateway (`AI_GATEWAY
 | `python -m engine.costs` | Cost per minute for each stack |
 | `python -m engine.testplan` | A fair order for a round of test calls |
 | `python -m engine.latency` | How long callers wait for a reply on each stack, from saved test calls |
+| `python -m engine.interruptions` | Whether the AI stops when talked over, how quickly, and how often it cuts in |
 | `python -m engine.review` | Checks saved calls against the script: said it is an AI, key points, close, stopped when asked |
 | `python -m engine.scoring add ...` | Log a scored test call |
 | `python -m engine.scoring decide` | Suggest a stack from scores and cost |
-| `python -m engine.report` | Scores, reply times and cost on one page. Add `--out` to save it |
+| `python -m engine.report` | Scores, reply times, interruptions and cost on one page. Add `--out` to save it |
 
 ## Writing a call script
 
@@ -183,6 +184,7 @@ engine/            the toolkit
   voices.py        voice and speech model shortlist
   voice_samples.py British voices reading the same lines, to pick by ear
   latency.py       reply times on each stack, from saved calls
+  interruptions.py whether the AI stops when talked over, from saved calls
   review.py        saved calls checked against their script
   scoring.py       test-call score sheet and stack pick
   report.py        write-up of the results and the decision
